@@ -6,7 +6,7 @@ import {
 	pruneValidationIssues,
 	readHttpFailure,
 	toNodeApiError,
-} from '../nodes/shared/errors';
+} from '../shared/nodes/shared/errors';
 import { LEAK_CANARY, n8nHttpError, node, problem } from './photonHarness';
 
 function fullText(error: NodeApiError): string {
