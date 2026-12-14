@@ -4,13 +4,17 @@ import {
 	LOCAL_HTTP_URL,
 	PhotonOAuth2Api,
 } from '../credentials/PhotonOAuth2Api.credentials';
-import { DEFAULT_API_BASE_URL } from '../nodes/shared/constants';
+import { API_VERSION, DEFAULT_API_BASE_URL } from '../nodes/shared/constants';
 
 const credential = new PhotonOAuth2Api();
 const property = (name: string) => credential.properties.find((p) => p.name === name);
 const visible = credential.properties.filter((p) => p.type !== 'hidden');
 
 describe('PhotonOAuth2Api credential', () => {
+	it('sends the same Photon-Version as the nodes from the connection test', () => {
+		expect(credential.test.request.headers).toEqual({ 'Photon-Version': API_VERSION });
+	});
+
 	it('always uses dynamic client registration, through the hidden field', () => {
 		const useDcr = property('useDynamicClientRegistration');
 		expect(useDcr?.type).toBe('hidden');

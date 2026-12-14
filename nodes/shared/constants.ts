@@ -9,8 +9,15 @@ export const USER_AGENT = `${PACKAGE_NAME}/${PACKAGE_VERSION}`;
 
 export const CREDENTIAL_NAME = 'photonOAuth2Api';
 
-/** Webhook payload version every trigger subscribes with. */
+/**
+ * The Photon API version (date) this package is written against. Sent as the Photon-Version header
+ * on every request (transport.ts, and inlined in the credential test) and used as the webhook
+ * payload version every trigger subscribes with.
+ */
 export const API_VERSION = '2026-07-01';
+
+/** Header that pins the API version. Photon rejects requests without it (400 INVALID_API_VERSION). */
+export const API_VERSION_HEADER = 'Photon-Version';
 
 /** Photon's API, used when the credential has no Custom API URL. */
 export const DEFAULT_API_BASE_URL = 'https://api.photon.codes';

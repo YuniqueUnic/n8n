@@ -1,8 +1,11 @@
 import type { ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow';
 
 // Values are inlined because credential files must not import node code. API_URL must equal
-// DEFAULT_API_BASE_URL in nodes/shared/constants.ts (test/credential.test.ts checks it).
+// DEFAULT_API_BASE_URL and API_VERSION must equal API_VERSION in nodes/shared/constants.ts
+// (test/credential.test.ts checks both).
 const API_URL = 'https://api.photon.codes';
+/** Sent as Photon-Version by the connection test, which doesn't go through transport.ts. */
+const API_VERSION = '2026-07-01';
 const AUTH_URL = 'https://oauth.photon.codes/oauth2/auth';
 const TOKEN_URL = 'https://oauth.photon.codes/oauth2/token';
 const SCOPES =
@@ -149,6 +152,7 @@ export class PhotonOAuth2Api implements ICredentialType {
 		request: {
 			baseURL: apiUrlExpression('$credentials'),
 			url: '/v1/organizations/current',
+			headers: { 'Photon-Version': API_VERSION },
 		},
 	};
 }
