@@ -35,7 +35,10 @@ jobs:
       matrix:
         package:
           - n8n-nodes-photon
-          - n8n-nodes-imessage
+          # n8n-nodes-imessage (packages/n8n-nodes-imessage, iMessage v1 + v2) is not released
+          # yet: only the photon_dev npm account can publish it. Until its trusted publisher
+          # points here, iMessage ships as n8n-nodes-photon-imessage. See README.md, "n8n-nodes-imessage (not released yet)".
+          - n8n-nodes-photon-imessage
           - n8n-nodes-photon-whatsapp
           - n8n-nodes-photon-sms
           - n8n-nodes-photon-telegram
@@ -61,9 +64,9 @@ jobs:
       # must be published once by hand before a trusted publisher can be added for it (see
       # README.md, "First publish of a new package": a throwaway 0.0.0-stage with
       # `RELEASE_MODE=true npm publish --tag stage --provenance=false --access public`).
-      # n8n-nodes-imessage was published from photon-hq/n8n-nodes-imessage until 0.3.6: its
-      # trusted publisher on npmjs.com must point at this repository's release.yml.
-      # For every new or changed trusted publisher, including n8n-nodes-imessage's: enable "allow
+      # n8n-nodes-imessage was published from photon-hq/n8n-nodes-imessage until 0.3.6: before it
+      # joins the matrix, its trusted publisher on npmjs.com must point at this repository's release.yml.
+      # For every new or changed trusted publisher: enable "allow
       # npm publish" (newer configs may allow only `npm stage publish` by default, and this workflow
       # runs `npm publish`), and push the tag within 2 days, or the config expires.
       # Don't run `npm run release` locally: it would publish from your machine, without provenance.

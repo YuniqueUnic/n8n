@@ -57,7 +57,7 @@ The model learns what a tool does from its **Tool Description**. **Set Automatic
 
 ## Other Photon packages
 
-- [`n8n-nodes-imessage`](https://www.npmjs.com/package/n8n-nodes-imessage): **iMessage** and **iMessage Trigger**
+- [`n8n-nodes-photon-imessage`](https://www.npmjs.com/package/n8n-nodes-photon-imessage): **iMessage** and **iMessage Trigger**
 - [`n8n-nodes-photon-whatsapp`](https://www.npmjs.com/package/n8n-nodes-photon-whatsapp): **WhatsApp Business** and **WhatsApp Business Trigger**
 - [`n8n-nodes-photon-telegram`](https://www.npmjs.com/package/n8n-nodes-photon-telegram): **Telegram (Photon)** and **Telegram (Photon) Trigger**
 - [`n8n-nodes-photon`](https://www.npmjs.com/package/n8n-nodes-photon): **Messaging (Photon)** and **Messaging (Photon) Trigger**

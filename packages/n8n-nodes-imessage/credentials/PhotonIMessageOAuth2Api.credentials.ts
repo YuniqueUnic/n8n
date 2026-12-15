@@ -16,7 +16,7 @@ export class PhotonIMessageOAuth2Api implements ICredentialType {
 
 	extends = PHOTON_OAUTH2_EXTENDS;
 
-	displayName = 'Photon (iMessage) OAuth2 API';
+	displayName = 'Photon (iMessage V2) OAuth2 API';
 
 	icon = 'file:../nodes/shared/photon.svg' as const;
 

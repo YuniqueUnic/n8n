@@ -39,9 +39,9 @@ To use the node as an AI Agent tool on self-hosted n8n, set `N8N_COMMUNITY_PACKA
 
 ## Connect your Photon account
 
-The nodes use the **Photon (iMessage) OAuth2 API** credential. Each Photon package has its own credential, so if you install more than one package, sign in to Photon once for each.
+The nodes use the **Photon (iMessage V2) OAuth2 API** credential. Each Photon package has its own credential, so if you install more than one package, sign in to Photon once for each.
 
-1. In n8n, create a **Photon (iMessage) OAuth2 API** credential.
+1. In n8n, create a **Photon (iMessage V2) OAuth2 API** credential.
 2. Click **Connect** and sign in to Photon. There's no client ID or secret to enter.
 3. On the consent page, pick your organization, choose **All projects**, and approve.
 
@@ -62,7 +62,7 @@ Shared lines can only reply to contacts who texted first, and only in direct cha
 Up to 0.3.6, this package had the Photon v1 nodes **iMessage by Photon** and **iMessage by Photon Trigger**. They are now version 1 of the **iMessage** and **iMessage Trigger** nodes, unchanged, with the same **iMessage by Photon API** credential.
 
 - **Updating the package doesn't change your workflows.** Their nodes stay on version 1 and keep running.
-- **New nodes are version 2**, the Photon v2 nodes described above, with the **Photon (iMessage) OAuth2 API** credential.
+- **New nodes are version 2**, the Photon v2 nodes described above, with the **Photon (iMessage V2) OAuth2 API** credential.
 - To move a workflow to version 2, add the node again and remove the old one. [Migrate from v1](https://photon.codes/docs/beta/integrations/n8n/migrate-from-v1) maps every v1 action and field.
 
 Workflows saved with 1.0.0 or 1.0.1, which were withdrawn, don't open cleanly:
@@ -71,7 +71,7 @@ Workflows saved with 1.0.0 or 1.0.1, which were withdrawn, don't open cleanly:
 - The **iMessage Trigger** was version 1 there, so it opens as the 0.3.6 version 1 trigger with 1.0.x parameters and a missing credential.
 - 1.0.0 also had an iMessage Typing node. It no longer exists.
 
-Add these nodes again (they become version 2) and create the **Photon (iMessage) OAuth2 API** credential.
+Add these nodes again (they become version 2) and create the **Photon (iMessage V2) OAuth2 API** credential.
 
 ## AI Agent tools
 
