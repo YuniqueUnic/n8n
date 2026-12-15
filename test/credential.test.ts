@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PhotonOAuth2Api } from '../packages/n8n-nodes-photon/credentials/PhotonOAuth2Api.credentials';
 import { PhotonIMessageOAuth2Api } from '../packages/n8n-nodes-imessage/credentials/PhotonIMessageOAuth2Api.credentials';
+import { PhotonImessageOAuth2Api } from '../packages/n8n-nodes-photon-imessage/credentials/PhotonImessageOAuth2Api.credentials';
 import { PhotonSmsOAuth2Api } from '../packages/n8n-nodes-photon-sms/credentials/PhotonSmsOAuth2Api.credentials';
 import { PhotonTelegramOAuth2Api } from '../packages/n8n-nodes-photon-telegram/credentials/PhotonTelegramOAuth2Api.credentials';
 import { PhotonWhatsappOAuth2Api } from '../packages/n8n-nodes-photon-whatsapp/credentials/PhotonWhatsappOAuth2Api.credentials';
@@ -16,6 +17,7 @@ describe('per-package Photon credentials', () => {
 		const all = [
 			new PhotonOAuth2Api(),
 			new PhotonIMessageOAuth2Api(),
+			new PhotonImessageOAuth2Api(),
 			new PhotonWhatsappOAuth2Api(),
 			new PhotonSmsOAuth2Api(),
 			new PhotonTelegramOAuth2Api(),

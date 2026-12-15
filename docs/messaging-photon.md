@@ -2,7 +2,7 @@
 
 **Messaging (Photon)** and **Messaging (Photon) Trigger** handle iMessage, WhatsApp, SMS and Telegram from one node. Use them when one workflow answers people on several channels, for example one AI agent for every channel.
 
-For a single channel, the channel nodes are simpler: [iMessage](imessage.md), [WhatsApp](whatsapp.md), [SMS](sms.md) and [Telegram](telegram.md). Each comes in its own package (`n8n-nodes-imessage`, `n8n-nodes-photon-whatsapp`, `n8n-nodes-photon-sms` and `n8n-nodes-photon-telegram`), and each has its own Photon credential, so you can install them together.
+For a single channel, the channel nodes are simpler: [iMessage](imessage.md), [WhatsApp](whatsapp.md), [SMS](sms.md) and [Telegram](telegram.md). Each comes in its own package (`n8n-nodes-photon-imessage`, `n8n-nodes-photon-whatsapp`, `n8n-nodes-photon-sms` and `n8n-nodes-photon-telegram`), and each has its own Photon credential, so you can install them together.
 
 - [What you need](#what-you-need)
 - [Answer iMessage, WhatsApp, SMS and Telegram with one AI agent](#answer-imessage-whatsapp-sms-and-telegram-with-one-ai-agent)

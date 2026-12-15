@@ -2,16 +2,16 @@
 
 This guide moves workflows from the Photon v1 nodes to the Photon v2 nodes:
 
-- `n8n-nodes-imessage` up to 0.3.6: nodes **iMessage by Photon** and **iMessage by Photon Trigger** (**On iMessage Event**), credential **iMessage by Photon API** (**Server URL** and **API Key**). From 2.0.0 the same package has both: these nodes are version 1 of the **iMessage** and **iMessage Trigger** nodes, and the Photon v2 nodes are version 2.
+- `n8n-nodes-imessage` up to 0.3.6: nodes **iMessage by Photon** and **iMessage by Photon Trigger** (**On iMessage Event**), credential **iMessage by Photon API** (**Server URL** and **API Key**).
 - `n8n-nodes-spectrum`: nodes **Spectrum by Photon** and **Spectrum Message Trigger** (**On Spectrum Message**), credential **Spectrum Cloud API**.
 
-Both v1 packages use Photon's v1 API: `n8n-nodes-imessage` 0.3.6 talks to your Photon iMessage server with a **Server URL** and **API Key**, and `n8n-nodes-spectrum` uses Spectrum. The v2 nodes use Photon's v2 API with an OAuth credential. Facts about Spectrum below are labelled **Spectrum**; everything about `n8n-nodes-imessage` 0.3.6 comes from that version's nodes.
+Both v1 packages use Photon's v1 API: `n8n-nodes-imessage` 0.3.6 talks to your Photon iMessage server with a **Server URL** and **API Key**, and `n8n-nodes-spectrum` uses Spectrum. The v2 nodes, **iMessage** and **iMessage Trigger** in `n8n-nodes-photon-imessage`, use Photon's v2 API with an OAuth credential. Facts about Spectrum below are labelled **Spectrum**; everything about `n8n-nodes-imessage` 0.3.6 comes from that version's nodes.
 
 ## Should you switch now?
 
 Switch if your workflows reply to texts, send text, files or voice notes, or start conversations from a dedicated line.
 
-Stay on v1 for now if you rely on any of these. "Staying on v1" means keeping your existing v1 nodes: after you update, the nodes panel always adds version 2. To add a new v1 node, copy an existing one from another workflow, or paste workflow JSON with `"typeVersion": 1`. v2 doesn't have them yet (all of them are in `n8n-nodes-imessage` 0.3.6, now version 1):
+Stay on v1 for now if you rely on any of these. v2 doesn't have them yet (all of them are in `n8n-nodes-imessage` 0.3.6):
 
 - tapbacks (**React to Message**);
 - polls (**Create Poll**, **Vote**, **Unvote**, **Add Option**);
@@ -24,7 +24,7 @@ Stay on v1 for now if you rely on any of these. "Staying on v1" means keeping yo
 
 Spectrum users: v2 also has no rich link cards, contact cards or chat backgrounds (Spectrum actions).
 
-You can keep v1 and v2 nodes side by side and move one workflow at a time.
+The v1 and v2 packages install side by side, with different node types and credentials, so you can move one workflow at a time.
 
 What you get in v2:
 
@@ -35,19 +35,15 @@ What you get in v2:
 - WhatsApp, SMS and Telegram nodes, each with its own **Photon (...) OAuth2 API** credential, in `n8n-nodes-photon-whatsapp`, `n8n-nodes-photon-sms` and `n8n-nodes-photon-telegram`, and all channels in one node with **Messaging (Photon)** in `n8n-nodes-photon`.
 - **Retry on Fail** that never sends twice.
 
-## 1. Update n8n-nodes-imessage
+## 1. Install n8n-nodes-photon-imessage
 
-You need n8n 1.123 or later.
-
-If `n8n-nodes-imessage` is installed, update it to 2.0.0 or later in **Settings** > **Community Nodes**. Your workflows keep running: their nodes stay on version 1, with the same fields and the same **iMessage by Photon API** credential. Nodes you add from now on are version 2, and adding a node again gives version 2.
-
-If it isn't installed (for example, you only used `n8n-nodes-spectrum`):
+You need n8n 1.123 or later. Keep `n8n-nodes-imessage` installed for now: your v1 workflows keep running on it while you move them.
 
 1. Go to **Settings** > **Community Nodes**.
 2. Click **Install a community node**.
-3. Enter `n8n-nodes-imessage` and click **Install**.
+3. Enter `n8n-nodes-photon-imessage` and click **Install**.
 
-On n8n Cloud you can also search for **iMessage** in the nodes panel. TODO(confirm: available once n8n has verified version 2.0.0. Until then, n8n Cloud installs the older verified version, which has no v2 nodes.)
+On n8n Cloud you can also search for **iMessage** in the nodes panel. TODO(confirm: available once n8n has verified `n8n-nodes-photon-imessage`.)
 
 ## 2. Connect the Photon credential
 
@@ -64,17 +60,17 @@ If you also install other Photon packages, each one has its own credential and i
 
 ## 3. Swap the nodes
 
-Replace each v1 node with its v2 node: add the node again from the nodes panel, which adds version 2, and delete the old one. A node's version can't be changed in place. Then fix the expressions that read trigger fields: see [Trigger output](#trigger-output).
+Replace each v1 node with its v2 node: add the v2 node from the nodes panel and delete the old one. Then fix the expressions that read trigger fields: see [Trigger output](#trigger-output).
 
-"Not available. Stay on v1" below means keeping your existing v1 nodes. The nodes panel only adds version 2, so to add a new v1 node, copy an existing one from another workflow, or paste workflow JSON with `"typeVersion": 1`.
+"Not available. Stay on v1" below means keeping your existing v1 nodes for that step.
 
 ### Nodes
 
 | v1 node | v2 node |
 | --- | --- |
-| **iMessage by Photon Trigger** (**On iMessage Event**), version 1 | **iMessage Trigger**, version 2 |
+| **iMessage by Photon Trigger** (**On iMessage Event**) | **iMessage Trigger** |
 | **Spectrum Message Trigger** (**On Spectrum Message**) | **iMessage Trigger**, or one **Messaging (Photon) Trigger** per channel (connect them to one No Operation node; see [the recipe](messaging-photon.md#1-messaging-photon-triggers-and-incoming)) for other channels (dedicated lines only) |
-| **iMessage by Photon**, version 1 | **iMessage**, version 2 |
+| **iMessage by Photon** | **iMessage** |
 | **Spectrum by Photon** | **iMessage**, or **Messaging (Photon)** for several channels |
 | **iMessage by Photon API** / **Spectrum Cloud API** credential | **Photon (iMessage) OAuth2 API** credential (**Photon OAuth2 API** for **Messaging (Photon)**) |
 
@@ -159,4 +155,4 @@ Stored IDs from v1, such as chat GUIDs or space IDs saved in a sheet or database
 
 Self-hosted n8n needs public `https`. See [Self-hosted n8n and https](imessage.md#self-hosted-n8n-and-https).
 
-When every workflow runs on v2, uninstall `n8n-nodes-spectrum` from **Settings** > **Community Nodes**. Keep `n8n-nodes-imessage`: it has the v2 iMessage nodes.
+When every workflow runs on v2, uninstall `n8n-nodes-imessage` and `n8n-nodes-spectrum` from **Settings** > **Community Nodes**.
