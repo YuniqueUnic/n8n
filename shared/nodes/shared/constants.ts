@@ -17,6 +17,7 @@ export const USER_AGENT = `${PACKAGE_NAME}/${PACKAGE_VERSION}`;
 export const CREDENTIAL_NAMES: Record<string, string> = {
 	'n8n-nodes-photon': 'photonOAuth2Api',
 	'n8n-nodes-imessage': 'photonIMessageOAuth2Api',
+	'n8n-nodes-photon-imessage': 'photonImessageOAuth2Api',
 	'n8n-nodes-photon-whatsapp': 'photonWhatsappOAuth2Api',
 	'n8n-nodes-photon-sms': 'photonSmsOAuth2Api',
 	'n8n-nodes-photon-telegram': 'photonTelegramOAuth2Api',

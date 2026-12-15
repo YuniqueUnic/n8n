@@ -30,6 +30,11 @@ const OAUTH2_CREDENTIALS: Record<string, { name: string; file: string; displayNa
 	'n8n-nodes-imessage': {
 		name: 'photonIMessageOAuth2Api',
 		file: 'PhotonIMessageOAuth2Api',
+		displayName: 'Photon (iMessage V2) OAuth2 API',
+	},
+	'n8n-nodes-photon-imessage': {
+		name: 'photonImessageOAuth2Api',
+		file: 'PhotonImessageOAuth2Api',
 		displayName: 'Photon (iMessage) OAuth2 API',
 	},
 	'n8n-nodes-photon-whatsapp': {
@@ -92,15 +97,27 @@ const packages = readdirSync(PACKAGES, { withFileTypes: true })
 	}));
 
 describe('packages', () => {
-	it('are the five Photon packages, each in a folder named after it', () => {
+	it('are the six Photon packages, each in a folder named after it', () => {
 		expect(packages.map(({ pkg }) => pkg.name).sort()).toEqual([
 			'n8n-nodes-imessage',
 			'n8n-nodes-photon',
+			'n8n-nodes-photon-imessage',
 			'n8n-nodes-photon-sms',
 			'n8n-nodes-photon-telegram',
 			'n8n-nodes-photon-whatsapp',
 		]);
 		for (const { dir, pkg } of packages) expect(dir.endsWith(pkg.name)).toBe(true);
+	});
+
+	it('are all released by release.yml, except n8n-nodes-imessage until we can publish it', () => {
+		const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8');
+		const matrix = [...workflow.matchAll(/^ {10}- (n8n-nodes-[a-z-]+)$/gm)].map((match) => match[1]);
+		expect(matrix.sort()).toEqual(
+			packages
+				.map(({ pkg }) => pkg.name)
+				.filter((name) => name !== 'n8n-nodes-imessage')
+				.sort(),
+		);
 	});
 
 	it('share one version, the same as shared/package.json', () => {

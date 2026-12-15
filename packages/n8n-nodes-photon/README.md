@@ -51,13 +51,13 @@ Each node then has a **Project Name or ID** field to pick the Photon project.
 
 Up to 0.1.x, this package also had the iMessage, WhatsApp Business, SMS and Telegram (Photon) nodes. n8n allows one node and one trigger per package, so from 2.0.0 each of them is in its own package. Updating to 2.0.0 removes those nodes from this package.
 
-The node types changed (for example, `n8n-nodes-photon.photonImessage` became `n8n-nodes-imessage.photonIMessage`), so these nodes must be replaced with the new ones either way. Updating to 2.0.0 removes them, and workflows that use them stop working until each node is replaced.
+The node types changed (for example, `n8n-nodes-photon.photonImessage` became `n8n-nodes-photon-imessage.photonImessage`), so these nodes must be replaced with the new ones either way. Updating to 2.0.0 removes them, and workflows that use them stop working until each node is replaced.
 
 You can install the new packages next to 0.1.x, because their credential types differ. Install the ones you need:
 
 | If your workflows use | Install first |
 | --- | --- |
-| iMessage | `n8n-nodes-imessage` |
+| iMessage | `n8n-nodes-photon-imessage` |
 | WhatsApp Business | `n8n-nodes-photon-whatsapp` |
 | SMS | `n8n-nodes-photon-sms` |
 | Telegram (Photon) | `n8n-nodes-photon-telegram` |
@@ -81,7 +81,7 @@ The model learns what a tool does from its **Tool Description**. **Set Automatic
 
 ## Other Photon packages
 
-- [`n8n-nodes-imessage`](https://www.npmjs.com/package/n8n-nodes-imessage): **iMessage** and **iMessage Trigger**
+- [`n8n-nodes-photon-imessage`](https://www.npmjs.com/package/n8n-nodes-photon-imessage): **iMessage** and **iMessage Trigger**
 - [`n8n-nodes-photon-whatsapp`](https://www.npmjs.com/package/n8n-nodes-photon-whatsapp): **WhatsApp Business** and **WhatsApp Business Trigger**
 - [`n8n-nodes-photon-sms`](https://www.npmjs.com/package/n8n-nodes-photon-sms): **SMS** and **SMS Trigger**
 - [`n8n-nodes-photon-telegram`](https://www.npmjs.com/package/n8n-nodes-photon-telegram): **Telegram (Photon)** and **Telegram (Photon) Trigger**
