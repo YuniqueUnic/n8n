@@ -19,7 +19,7 @@ export const DESTINATION_NAME_MAX_LENGTH = 256;
 
 /** WebhookDestination as returned by GET/LIST/DELETE (only the fields we use). */
 interface RemoteDestination {
-	destinationId: string;
+	id: string;
 	name: string;
 	url: string;
 	enabledEvents: string[];
@@ -28,8 +28,8 @@ interface RemoteDestination {
 	apiVersion?: string;
 }
 
-interface CreateDestinationResponse {
-	destination: RemoteDestination;
+/** The created destination, flat, with its one-time signing secret beside its fields. */
+interface CreateDestinationResponse extends RemoteDestination {
 	signingSecret: string;
 }
 
@@ -246,7 +246,7 @@ function pathFromWebhookSegment(path: string, webhookId: string): string | undef
  * webhook on the project); rule 2 and the path match prevent that.
  */
 export function isStaleOwnDestination(
-	remote: Pick<RemoteDestination, 'destinationId' | 'name' | 'url'>,
+	remote: Pick<RemoteDestination, 'id' | 'name' | 'url'>,
 	currentUrl: string,
 	webhookId: string | undefined,
 	storedId: string | undefined,
@@ -260,7 +260,7 @@ export function isStaleOwnDestination(
 	if (!currentPath.split('/').includes(webhookId)) return false;
 	const candidatePath = trimSlash(candidate.pathname);
 	const sameInstance = tag !== undefined && remote.name.startsWith(taggedNamePrefix(tag));
-	if (sameInstance && storedId !== undefined && remote.destinationId === storedId) {
+	if (sameInstance && storedId !== undefined && remote.id === storedId) {
 		const tail = pathFromWebhookSegment(currentPath, webhookId);
 		const samePlace = candidate.origin === current.origin || isDevHost(candidate.hostname);
 		if (samePlace && tail !== undefined && tail === pathFromWebhookSegment(candidatePath, webhookId)) {
@@ -280,7 +280,7 @@ export function isStaleOwnDestination(
  * Creating a second destination for the URL would sign each event twice with different secrets.
  */
 function isConflictingDestination(
-	remote: Pick<RemoteDestination, 'destinationId' | 'name' | 'url'>,
+	remote: Pick<RemoteDestination, 'id' | 'name' | 'url'>,
 	currentUrl: string,
 	webhookId: string | undefined,
 	storedId: string | undefined,
@@ -415,7 +415,7 @@ async function deleteStaleDestinations(
 			'Another n8n instance already receives Photon events at this webhook URL.',
 			{
 				description:
-					`The Photon destination "${conflict.name}" (${conflict.destinationId}) in this project already sends to ${url}. ` +
+					`The Photon destination "${conflict.name}" (${conflict.id}) in this project already sends to ${url}. ` +
 					'If that n8n instance is gone, delete the destination in the Photon Dashboard under Webhooks, then activate the workflow again. ' +
 					'If it is still running, give this n8n instance its own WEBHOOK_URL.',
 			},
@@ -423,13 +423,13 @@ async function deleteStaleDestinations(
 	}
 	const deletions: Array<{ projectId: string; id: string }> = candidates
 		.filter((remote) => isStaleOwnDestination(remote, url, webhookId, stored?.id, tag))
-		.map((remote) => ({ projectId, id: remote.destinationId }));
+		.map((remote) => ({ projectId, id: remote.id }));
 
 	// The stored destination may belong to a project this node no longer uses, or be missing
 	// from the listing (for example when it is disabled), so look it up directly.
 	if (
 		stored &&
-		!(stored.projectId === projectId && candidates.some((r) => r.destinationId === stored.id))
+		!(stored.projectId === projectId && candidates.some((r) => r.id === stored.id))
 	) {
 		// In another project the credential may no longer have access (401/403), e.g. after
 		// switching to another organization. We cannot clean that one up, and it must not block
@@ -506,7 +506,7 @@ export async function createDestination(
 	});
 
 	const destination: StoredDestination = {
-		id: response.destination.destinationId,
+		id: response.id,
 		signingSecret: response.signingSecret,
 		url,
 		projectId: args.projectId,
@@ -605,7 +605,7 @@ async function deleteUnsavedDestination(ctx: IHookFunctions, url: string): Promi
 				typeof remote.name === 'string' &&
 				remote.name.startsWith(taggedNamePrefix(tag))
 			) {
-				await deleteRemote(ctx, projectId, remote.destinationId);
+				await deleteRemote(ctx, projectId, remote.id);
 			}
 		}
 	} catch {
