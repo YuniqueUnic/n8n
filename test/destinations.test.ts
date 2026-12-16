@@ -198,6 +198,42 @@ describe('createDestination', () => {
 		expect(calls('POST')[1].idempotencyKey).not.toBe(post.idempotencyKey);
 	});
 
+	it('rotates the secret when the create comes back as a replay without one', async () => {
+		const { ctx, staticData } = makeCtx();
+		paginate.mockResolvedValue([]);
+		request.mockImplementation(async (_ctx, options: PhotonRequestOptions) =>
+			options.path.endsWith('/secret-rotations')
+				? { signingSecret: 'whsec_cm90YXRlZA', previousSecretExpiresAt: null }
+				: { ...remote('pho_whd_new', URL_PROD), signingSecret: null },
+		);
+
+		const result = await createDestination(ctx, { projectId: PROJECT, events: EVENTS });
+
+		expect(result.signingSecret).toBe('whsec_cm90YXRlZA');
+		expect(staticData.destination).toEqual(result);
+		const rotation = calls('POST')[1];
+		expect(rotation.path).toBe(
+			`/v1/projects/${PROJECT}/webhooks/destinations/pho_whd_new/secret-rotations`,
+		);
+		expect(rotation.body).toEqual({ overlapSeconds: 0 });
+		expect(rotation.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
+	});
+
+	it('stores nothing and says how to recover when the rotation has no secret either', async () => {
+		const { ctx, staticData } = makeCtx();
+		paginate.mockResolvedValue([]);
+		request.mockImplementation(async (_ctx, options: PhotonRequestOptions) =>
+			options.path.endsWith('/secret-rotations')
+				? { signingSecret: null, previousSecretExpiresAt: null }
+				: { ...remote('pho_whd_new', URL_PROD), signingSecret: null },
+		);
+
+		await expect(createDestination(ctx, { projectId: PROJECT, events: EVENTS })).rejects.toThrow(
+			'did not return its signing secret',
+		);
+		expect(staticData.destination).toBeUndefined();
+	});
+
 	it('refuses a non-https webhook URL with a NodeOperationError', async () => {
 		const { ctx } = makeCtx({ url: `http://localhost:5678/webhook/${WEBHOOK_ID}/webhook` });
 		const error = await createDestination(ctx, { projectId: PROJECT, events: EVENTS }).catch(

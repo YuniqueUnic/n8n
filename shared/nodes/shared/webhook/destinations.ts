@@ -28,9 +28,17 @@ interface RemoteDestination {
 	apiVersion?: string;
 }
 
-/** The created destination, flat, with its one-time signing secret beside its fields. */
+/**
+ * The created destination, flat, with its one-time signing secret beside its fields. The secret
+ * is null when Photon answers a retried create as an idempotent replay: it is never sent twice.
+ */
 interface CreateDestinationResponse extends RemoteDestination {
-	signingSecret: string;
+	signingSecret: string | null;
+}
+
+/** A rotation's answer; the secret is null on an idempotent replay, as on create. */
+interface RotateSecretResponse {
+	signingSecret: string | null;
 }
 
 const UNTAGGED_NAME_PREFIX = `${DESTINATION_NAME_PREFIX}: `;
@@ -494,8 +502,8 @@ export async function createDestination(
 	const response = await photonRequest<CreateDestinationResponse>(ctx, {
 		method: 'POST',
 		path: destinationsPath(args.projectId),
-		// New key per activation: a retry inside photonRequest replays the same create (and its
-		// secret), while the next activation creates a new destination.
+		// New key per activation: a retry inside photonRequest replays the same create (without
+		// its secret; see rotateSecret), while the next activation creates a new destination.
 		idempotencyKey: randomUUID(),
 		body: {
 			name: destinationName(ctx),
@@ -507,13 +515,39 @@ export async function createDestination(
 
 	const destination: StoredDestination = {
 		id: response.id,
-		signingSecret: response.signingSecret,
+		signingSecret: response.signingSecret ?? (await rotateSecret(ctx, args.projectId, response.id)),
 		url,
 		projectId: args.projectId,
 		events: [...args.events],
 	};
 	staticData[STORED_DESTINATION_KEY] = destination as unknown as IDataObject;
 	return destination;
+}
+
+/**
+ * Mints a new signing secret for a destination whose create came back without one. A create
+ * that photonRequest sent again (after a 429, or a 503 with Retry-After) can be answered as an
+ * idempotent replay, which carries no secret; without one the trigger would refuse every
+ * delivery until Photon disables the destination. Nobody ever held the lost secret, so the old
+ * one stops at once (overlapSeconds 0).
+ */
+async function rotateSecret(
+	ctx: IHookFunctions,
+	projectId: string,
+	destinationId: string,
+): Promise<string> {
+	const rotated = await photonRequest<RotateSecretResponse>(ctx, {
+		method: 'POST',
+		path: `${destinationPath(projectId, destinationId)}/secret-rotations`,
+		idempotencyKey: randomUUID(),
+		body: { overlapSeconds: 0 },
+	});
+	if (rotated.signingSecret) return rotated.signingSecret;
+	throw new NodeOperationError(
+		ctx.getNode(),
+		"Photon created this trigger's webhook destination but did not return its signing secret",
+		{ description: 'Deactivate the workflow and activate it again to create a new destination.' },
+	);
 }
 
 /**
