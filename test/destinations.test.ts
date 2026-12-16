@@ -234,6 +234,54 @@ describe('createDestination', () => {
 		expect(staticData.destination).toBeUndefined();
 	});
 
+	it('retries a replayed rotation once with a fresh idempotency key', async () => {
+		const { ctx } = makeCtx();
+		paginate.mockResolvedValue([]);
+		let rotations = 0;
+		request.mockImplementation(async (_ctx, options: PhotonRequestOptions) => {
+			if (!options.path.endsWith('/secret-rotations')) {
+				return { ...remote('pho_whd_new', URL_PROD), signingSecret: null };
+			}
+			rotations += 1;
+			return { signingSecret: rotations === 1 ? null : 'whsec_cm90YXRlZA', previousSecretExpiresAt: null };
+		});
+
+		const result = await createDestination(ctx, { projectId: PROJECT, events: EVENTS });
+
+		expect(result.signingSecret).toBe('whsec_cm90YXRlZA');
+		const [, first, second] = calls('POST');
+		expect(calls('POST')).toHaveLength(3);
+		expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+	});
+
+	it.each([{ destinationId: 'pho_whd_old', signingSecret: 'whsec_x' }, { id: 7, signingSecret: 'whsec_x' }])(
+		'fails and stores nothing when the create response has no string id (%j)',
+		async (body) => {
+			const { ctx, staticData } = makeCtx();
+			paginate.mockResolvedValue([]);
+			request.mockResolvedValue(body);
+
+			const error = await createDestination(ctx, { projectId: PROJECT, events: EVENTS }).catch((e) => e);
+
+			expect(error).toBeInstanceOf(NodeOperationError);
+			expect(error.message).toMatch(/without an id/);
+			expect(staticData.destination).toBeUndefined();
+			expect(calls('POST')).toHaveLength(1);
+		},
+	);
+
+	it('never sends a DELETE when a listed destination has no id', async () => {
+		const { ctx } = makeCtx();
+		const { id: _id, ...noId } = remote('x', URL_PROD);
+		paginate.mockResolvedValue([noId]);
+
+		await expect(createDestination(ctx, { projectId: PROJECT, events: EVENTS })).rejects.toThrow(
+			/without an id/,
+		);
+		expect(calls('DELETE')).toHaveLength(0);
+		expect(calls('POST')).toHaveLength(0);
+	});
+
 	it('refuses a non-https webhook URL with a NodeOperationError', async () => {
 		const { ctx } = makeCtx({ url: `http://localhost:5678/webhook/${WEBHOOK_ID}/webhook` });
 		const error = await createDestination(ctx, { projectId: PROJECT, events: EVENTS }).catch(

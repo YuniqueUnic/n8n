@@ -92,6 +92,32 @@ function destinationPath(projectId: string, destinationId: string): string {
 	return `${destinationsPath(projectId)}/${encodeURIComponent(destinationId)}`;
 }
 
+/**
+ * The destination's `id`. The 2026-07-01 API always sends a string `id`; anything else means the
+ * response is not that shape, and acting on it would store or DELETE an "undefined" destination.
+ */
+function requireDestinationId(ctx: IHookFunctions, destination: { id?: unknown }): string {
+	if (typeof destination.id === 'string' && destination.id !== '') return destination.id;
+	throw new NodeOperationError(
+		ctx.getNode(),
+		'Photon returned a webhook destination without an id',
+		{
+			description: `This node reads the \`id\` field of API version ${API_VERSION}. Check that the credential points at an API that serves this version, then try again.`,
+		},
+	);
+}
+
+/** Lists the project's destinations, each checked to carry an id (see requireDestinationId). */
+async function listDestinations(ctx: IHookFunctions, projectId: string): Promise<RemoteDestination[]> {
+	const destinations = await photonPaginate<RemoteDestination>(
+		ctx,
+		{ method: 'GET', path: destinationsPath(projectId), qs: { pageSize: 100 } },
+		'destinations',
+	);
+	for (const destination of destinations) requireDestinationId(ctx, destination);
+	return destinations;
+}
+
 /** Reads the StoredDestination from node static data, or undefined when absent or incomplete. */
 export function getStoredDestination(staticData: IDataObject): StoredDestination | undefined {
 	const stored = staticData[STORED_DESTINATION_KEY] as Partial<StoredDestination> | undefined;
@@ -409,11 +435,7 @@ async function deleteStaleDestinations(
 ): Promise<void> {
 	const webhookId = ctx.getNode().webhookId;
 	const tag = instanceTag(ctx);
-	const candidates = await photonPaginate<RemoteDestination>(
-		ctx,
-		{ method: 'GET', path: destinationsPath(projectId), qs: { pageSize: 100 } },
-		'destinations',
-	);
+	const candidates = await listDestinations(ctx, projectId);
 	const conflict = candidates.find(
 		(remote) => !remote.deletedAt && isConflictingDestination(remote, url, webhookId, stored?.id, tag),
 	);
@@ -513,9 +535,10 @@ export async function createDestination(
 		},
 	});
 
+	const id = requireDestinationId(ctx, response);
 	const destination: StoredDestination = {
-		id: response.id,
-		signingSecret: response.signingSecret ?? (await rotateSecret(ctx, args.projectId, response.id)),
+		id,
+		signingSecret: response.signingSecret ?? (await rotateSecret(ctx, args.projectId, id)),
 		url,
 		projectId: args.projectId,
 		events: [...args.events],
@@ -536,17 +559,21 @@ async function rotateSecret(
 	projectId: string,
 	destinationId: string,
 ): Promise<string> {
-	const rotated = await photonRequest<RotateSecretResponse>(ctx, {
-		method: 'POST',
-		path: `${destinationPath(projectId, destinationId)}/secret-rotations`,
-		idempotencyKey: randomUUID(),
-		body: { overlapSeconds: 0 },
-	});
-	if (rotated.signingSecret) return rotated.signingSecret;
+	// A second attempt with a fresh key: if the first rotation was processed but answered with a
+	// 503 + Retry-After, photonRequest's retry replays it and the secret comes back null.
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const rotated = await photonRequest<RotateSecretResponse>(ctx, {
+			method: 'POST',
+			path: `${destinationPath(projectId, destinationId)}/secret-rotations`,
+			idempotencyKey: randomUUID(),
+			body: { overlapSeconds: 0 },
+		});
+		if (rotated.signingSecret) return rotated.signingSecret;
+	}
 	throw new NodeOperationError(
 		ctx.getNode(),
 		"Photon created this trigger's webhook destination but did not return its signing secret",
-		{ description: 'Deactivate the workflow and activate it again to create a new destination.' },
+		{ description: 'Activate the workflow again to create a new destination.' },
 	);
 }
 
@@ -628,11 +655,7 @@ async function deleteUnsavedDestination(ctx: IHookFunctions, url: string): Promi
 	try {
 		const projectId = String(ctx.getNodeParameter('project', '') ?? '');
 		if (!projectId) return;
-		const candidates = await photonPaginate<RemoteDestination>(
-			ctx,
-			{ method: 'GET', path: destinationsPath(projectId), qs: { pageSize: 100 } },
-			'destinations',
-		);
+		const candidates = await listDestinations(ctx, projectId);
 		for (const remote of candidates) {
 			if (
 				remote.url === url &&
